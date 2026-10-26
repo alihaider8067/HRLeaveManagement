@@ -1,0 +1,14 @@
+﻿using HR.LeaveManagement.Application.Features.LeaveTypes.LeaveType;
+using HR.LeaveManagement.Application.Features.LeaveTypes.Requests;
+using MediatR;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace HR.LeaveManagement.Application.Features.LeaveTypes.Requests.Queries
+{
+    public class GetLeaveTypeListRequest : IRequest<List<LeaveTypeDto>>
+    {
+      
+    }
+}
