@@ -1,0 +1,56 @@
+﻿
+@model IEnumerable<HR.LeaveManagement.MVC.Models.LeaveTypeVM>
+
+@{
+    ViewData["Title"] = "Available Leave Types";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>Available Leave Types</h2>
+        <p class="text-muted">
+            Explore the available leave types and their allowed days.
+        </p>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                @item.Name
+                            </h5>
+
+                            <p class="text-muted mb-3">
+                                Default Leave Days
+                            </p>
+
+                            <h3 class="text-primary">
+                                @item.DefaultDays
+                            </h3>
+
+                            <a asp-controller="LeaveTypes"
+                               asp-action="Details"
+                               asp-route-id="@item.Id"
+                               class="btn btn-primary mt-3">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No Leave Types available.
+            </div>
+        }
+    </div>
+
+</div>

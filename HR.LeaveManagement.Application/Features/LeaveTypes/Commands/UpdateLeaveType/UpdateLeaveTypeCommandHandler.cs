@@ -20,11 +20,11 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
 
         var validator = new UpdateLeaveTypeDtoValidator();
         var validatorResult = await validator.ValidateAsync(request.LeaveTypeDto);
-        if(validatorResult.IsValid == false)
+        if (!validatorResult.IsValid)
         {
             throw new ValidationException(validatorResult);
         }
-      var leavetype = await _leaveTypeRepository.GetAsyncById(request.LeaveTypeDto.Id);
+        var leavetype = await _leaveTypeRepository.GetAsyncById(request.LeaveTypeDto.Id);
         _mapper.Map(request.LeaveTypeDto, leavetype);
         await _leaveTypeRepository.UpdateAsync(leavetype);
         return Unit.Value;

@@ -51,6 +51,13 @@ public class LeaveAllocationRepository : GenericRepository<LeaveAllocation>, ILe
         return leaveAllocation;
     }
 
+    public async Task<LeaveAllocation?> GetLeaveAllocationWithDetails(int id, string userId)
+    {
+        return await _dbContext.LeaveAllocations
+            .Include(q => q.LeaveType)
+            .FirstOrDefaultAsync(q => q.Id == id && q.EmployeeId == userId);
+    }
+
     public async Task<LeaveAllocation> GetUserAllocations(string userId, int leaveTypeId)
     {
         return await _dbContext.LeaveAllocations.FirstOrDefaultAsync(q => q.EmployeeId == userId

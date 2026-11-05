@@ -5,12 +5,12 @@
   <Folder Name="/src/" />
   <Folder Name="/src/API/">
     <Project Path="HR.LeaveManagement.API/HR.LeaveManagement.API.csproj" Id="f00dd217-d48d-4637-b548-00f8bd139f6c" />
+    <Project Path="HR.LeaveManagement.Identity/HR.LeaveManagement.Identity.csproj" Id="ab93d248-49f8-407a-9078-9027aba2f518" />
   </Folder>
   <Folder Name="/src/Core/">
     <Project Path="HR.LeaveManagement.Application/HR.LeaveManagement.Application.csproj" />
     <Project Path="HRLeaveManagementDomain/HRLeaveManagementDomain.csproj" />
   </Folder>
-  <Folder Name="/src/UI/" />
   <Folder Name="/tests/" />
   <Project Path="HR.LeaveManagement.Infrastructure/HR.LeaveManagement.Infrastructure.csproj" Id="aa6b7a77-35fb-4b3e-892a-eb47a04242e2" />
   <Project Path="HR.LeaveManagement.Persistence/HR.LeaveManagement.Persistence.csproj" Id="81144dfd-91fa-4a82-b0da-6472317833f5" />

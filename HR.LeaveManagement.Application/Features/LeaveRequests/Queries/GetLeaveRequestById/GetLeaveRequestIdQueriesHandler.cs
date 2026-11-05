@@ -12,9 +12,13 @@ internal class GetLeaveRequestIdQueriesHandler : IRequestHandler<GetLeaveRequest
         _mapper = mapper;
         _leaveRequestRepository = leaveRequestRepository;
     }
-    public async Task<LeaveRequestDto> Handle(GetLeaveRequestIdQueries request, CancellationToken cancellationToken)
+    public async Task<LeaveRequestDto?> Handle(GetLeaveRequestIdQueries request, CancellationToken cancellationToken)
     {
-        var leaveRequest = await _leaveRequestRepository.GetLeaveRequestWithDetails(request.Id);
+        var leaveRequest = request.UserId is null
+            ? await _leaveRequestRepository.GetLeaveRequestWithDetails(request.Id)
+            : await _leaveRequestRepository.GetLeaveRequestWithDetails(request.Id, request.UserId);
+        if (leaveRequest is null)
+            return null;
         return _mapper.Map<LeaveRequestDto>(leaveRequest);
     }
 }

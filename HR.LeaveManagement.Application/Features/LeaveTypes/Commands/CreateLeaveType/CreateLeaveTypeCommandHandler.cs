@@ -1,9 +1,9 @@
-﻿
-using AutoMapper;
+﻿using AutoMapper;
 using HR.LeaveManagement.Application.Contracts.Persistance;
+using HR.LeaveManagement.Application.Exceptions;
 using HRLeaveManagementDomain;
 using MediatR;
-using System.ComponentModel.DataAnnotations;
+
 namespace HR.LeaveManagement.Application.Features.LeaveTypes.Commands.CreateLeaveType;
 
 public class CreateLeaveTypeCommandHandler
@@ -24,17 +24,34 @@ public class CreateLeaveTypeCommandHandler
         CreateLeaveTypeCommand request,
         CancellationToken cancellationToken)
     {
-        var validator = new CreateLeaveTypeDtoValidator();
-        var validationResult = await validator.ValidateAsync(request.LeaveTypeDto);
-        if (!validationResult.IsValid)
+        // 1. Validate request
+        if (request.LeaveTypeDto is null)
         {
-            throw new ValidationException();
+            throw new ValidationException(
+                "Leave Type information is required.");
         }
 
-        var leaveType = _mapper.Map<LeaveType>(request.LeaveTypeDto);
+        // 2. FluentValidation
+        var validator = new CreateLeaveTypeDtoValidator();
 
-        var newLeaveType = await _leaveTypeRepository.AddAsync(leaveType);
+        var validationResult = await validator.ValidateAsync(
+            request.LeaveTypeDto,
+            cancellationToken);
 
+        if (!validationResult.IsValid)
+        {
+            throw new ValidationException(validationResult);
+        }
+
+        // 3. Map DTO to Entity
+        var leaveType = _mapper.Map<LeaveType>(
+            request.LeaveTypeDto);
+
+        // 4. Save in database
+        var newLeaveType = await _leaveTypeRepository.AddAsync(
+            leaveType);
+
+        // 5. Return generated ID
         return newLeaveType.Id;
     }
 }

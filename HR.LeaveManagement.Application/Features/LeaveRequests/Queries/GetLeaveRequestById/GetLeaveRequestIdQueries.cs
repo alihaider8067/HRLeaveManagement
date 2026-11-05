@@ -7,4 +7,6 @@ public  class GetLeaveRequestIdQueries: IRequest<LeaveRequestDto>
     {
         get; set;
     }
+
+    public string? UserId { get; set; }
 }

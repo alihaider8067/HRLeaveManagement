@@ -14,7 +14,9 @@ internal class GetLeaveRequestListQueriesHandler : IRequestHandler<GetLeaveReque
     }
     public async Task<List<LeaveRequestListDto>> Handle(GetLeaveRequestListRequest request, CancellationToken cancellationToken)
     {
-        var leaveRequests = await _leaveRequestRepository.GetLeaveRequestsWithDetails();
+        var leaveRequests = request.UserId is null
+            ? await _leaveRequestRepository.GetLeaveRequestsWithDetails()
+            : await _leaveRequestRepository.GetLeaveRequestsWithDetails(request.UserId);
         return _mapper.Map<List<LeaveRequestListDto>>(leaveRequests);
     }
 }

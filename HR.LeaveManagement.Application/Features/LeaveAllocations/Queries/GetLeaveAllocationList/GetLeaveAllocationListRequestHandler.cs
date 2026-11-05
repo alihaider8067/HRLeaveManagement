@@ -16,7 +16,9 @@ namespace HR.LeaveManagement.Application.Features.LeaveAllocations.Queries.GetLe
         }
         public async Task<List<GetLeaveAllocationListDto>> Handle(GetLeaveAllocationListRequest request, CancellationToken cancellationToken)
         {
-            var leaveAllocations = await _leaveAllocationRepository.GetLeaveAllocationsWithDetails();
+            var leaveAllocations = request.UserId is null
+                ? await _leaveAllocationRepository.GetLeaveAllocationsWithDetails()
+                : await _leaveAllocationRepository.GetLeaveAllocationsWithDetails(request.UserId);
             return _mapper.Map<List<GetLeaveAllocationListDto>>(leaveAllocations);
         }
     }

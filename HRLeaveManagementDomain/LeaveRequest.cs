@@ -17,6 +17,6 @@ namespace HRLeaveManagementDomain
         public DateTime? DateAction { get; set; }
         public bool? Approved { get; set; }
         public string? Cancelled { get; set; }
-        public string RequestingEmployeeId { get; set; }
+        public string? RequestingEmployeeId { get; set; }
     }
 }

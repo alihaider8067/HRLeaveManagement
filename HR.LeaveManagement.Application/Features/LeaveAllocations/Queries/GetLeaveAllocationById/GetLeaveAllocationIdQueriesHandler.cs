@@ -12,9 +12,13 @@ namespace HR.LeaveManagement.Application.Features.LeaveAllocations.Queries.GetLe
             _leaveAllocationRepository = leaveAllocationRepository;
             _mapper = mapper;
         }
-        public async Task<LeaveAllocationIdDto> Handle(GetLeaveAllocationIdQueries request, CancellationToken cancellationToken)
+        public async Task<LeaveAllocationIdDto?> Handle(GetLeaveAllocationIdQueries request, CancellationToken cancellationToken)
         {
-            var leaveAllocation = await _leaveAllocationRepository.GetLeaveAllocationWithDetails(request.Id);
+            var leaveAllocation = request.UserId is null
+                ? await _leaveAllocationRepository.GetLeaveAllocationWithDetails(request.Id)
+                : await _leaveAllocationRepository.GetLeaveAllocationWithDetails(request.Id, request.UserId);
+            if (leaveAllocation is null)
+                return null;
             return _mapper.Map<LeaveAllocationIdDto>(leaveAllocation);
         }
     }

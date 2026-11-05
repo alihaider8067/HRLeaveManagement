@@ -1,0 +1,9 @@
+@model IEnumerable<LeaveAllocationVM>
+@{ ViewData["Title"] = "Leave allocations"; }
+<div class="d-flex justify-content-between align-items-center mb-4"><div><p class="text-primary fw-semibold mb-1">ADMINISTRATION</p><h1 class="h2 mb-1">Leave allocations</h1><p class="text-secondary mb-0">Review and maintain employee leave allowances.</p></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Leave type</th><th>Period</th><th>Days</th><th class="text-end">Actions</th></tr></thead><tbody>
+@foreach (var item in Model)
+{
+    <tr><td class="fw-semibold">@item.LeaveType?.Name</td><td>@item.Period</td><td><form asp-action="Edit" method="post" class="d-flex justify-content-end gap-2"><input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="LeaveType.Id" value="@item.LeaveTypeId" /><input class="form-control form-control-sm" style="max-width:90px" type="number" min="1" max="50" name="NumberOfDays" value="@item.NumberOfDays" /><button class="btn btn-sm btn-outline-primary">Save</button></form></td><td class="text-end"><form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this allocation?')"><input type="hidden" name="id" value="@item.Id" /><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+}
+</tbody></table></div></div>

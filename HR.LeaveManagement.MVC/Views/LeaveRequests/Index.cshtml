@@ -1,0 +1,108 @@
+﻿@using System.Security.Claims
+@model AdminLeaveRequestViewVM
+
+@{
+    ViewData["Title"] = "Leave Requests";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-info"><i class="fas fa-tachometer-alt"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">@(Model?.TotalRequests ?? 0)</span>
+                <span class="info-box-number">Total Requests</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-warning"><i class="fas fa-exclamation-circle"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">@(Model?.PendingRequests ?? 0)</span>
+                <span class="info-box-number">Pending Requests</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-success"><i class="far fa-check-circle"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">@(Model?.ApprovedRequests ?? 0)</span>
+                <span class="info-box-number">Approved Requests</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-danger"><i class="far fa-times-circle"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">@(Model?.RejectedRequests ?? 0)</span>
+                <span class="info-box-number">Rejected Requests</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr />
+<h1>Leave Request Log</h1>
+<hr />
+
+<table id="tblData" class="table">
+    <thead>
+        <tr>
+            <th>Employee Name</th>
+            <th>Leave Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Date Requested</th>
+            <th>Approval Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model?.LeaveRequests != null)
+        {
+            @foreach (var item in Model.LeaveRequests)
+            {
+                <tr>
+                    <td>
+                        @(item.Employee != null
+                            ? $"{item.Employee} {item.Employee}"
+                            : "Unknown Employee")
+                    </td>
+                    <td>@(item.LeaveTypeName ?? "Unknown Leave Type")</td>
+                    <td>@item.StartDate.ToString("dd MMM yyyy")</td>
+                    <td>@item.EndDate.ToString("dd MMM yyyy")</td>
+                    <td>@item.DateRequested.ToString("dd MMM yyyy")</td>
+                    <td>
+                        @if (item.Cancelled)
+                        {
+                            <span class="badge bg-secondary">Cancelled</span>
+                        }
+                        else if (item.Approved == true)
+                        {
+                            <span class="badge bg-success">Approved</span>
+                        }
+                        else if (item.Approved == false)
+                        {
+                            <span class="badge bg-danger">Rejected</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pending Approval</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!item.Cancelled)
+                        {
+                            <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">
+                                <i class="fa fa-file"></i> Review
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

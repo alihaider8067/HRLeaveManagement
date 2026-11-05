@@ -14,6 +14,7 @@ namespace HR.LeaveManagement.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class LeaveTypeController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -31,7 +32,7 @@ public class LeaveTypeController : ControllerBase
     }
 
     // GET api/<LeaveTypesController>/5
-    [HttpGet("{id}")]
+    [HttpGet("{id}")] 
     public async Task<ActionResult<LeaveTypeListDto>> Get(int id)
     {
         var leaveType = await _mediator.Send(new GetLeaveTypeIdQueries { Id = id });
@@ -39,14 +40,26 @@ public class LeaveTypeController : ControllerBase
     }
 
     [HttpPost]
-    [ProducesResponseType(200)]
+    [ProducesResponseType(typeof(BaseCommandResponse), 200)]
     [ProducesResponseType(400)]
-    //[Authorize(Roles = "Administrator")]
-    public async Task<ActionResult<BaseCommandResponse>> Post([FromBody] CreateLeaveTypeDto leaveType)
+    [Authorize(Roles = "Administrator")]
+    public async Task<ActionResult<BaseCommandResponse>> Post(
+       [FromBody] CreateLeaveTypeDto leaveType)
     {
-        //var user = _httpContextAccessor.HttpContext.User;
-        var command = new CreateLeaveTypeCommand { LeaveTypeDto = leaveType };
-        var response = await _mediator.Send(command);
+        var command = new CreateLeaveTypeCommand
+        {
+            LeaveTypeDto = leaveType
+        };
+
+        var id = await _mediator.Send(command);
+
+        var response = new BaseCommandResponse
+        {
+            Success = true,
+            Id = id,
+            Message = "Leave Type Created Successfully"
+        };
+
         return Ok(response);
     }
 
@@ -55,9 +68,10 @@ public class LeaveTypeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesDefaultResponseType]
-    //[Authorize(Roles = "Administrator")]
-    public async Task<ActionResult> Put([FromBody] UpdateLeaveTypeDto leaveType)
+    [Authorize(Roles = "Administrator")]
+    public async Task<ActionResult> Put(int id, [FromBody] UpdateLeaveTypeDto leaveType)
     {
+        leaveType.Id = id;
         var command = new UpdateLeaveTypeCommand { LeaveTypeDto = leaveType };
         await _mediator.Send(command);
         return NoContent();
@@ -68,7 +82,7 @@ public class LeaveTypeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesDefaultResponseType]
-    //[Authorize(Roles = "Administrator")]
+    [Authorize(Roles = "Administrator")]
     public async Task<ActionResult> Delete(int id)
     {
         var command = new DeleteLeaveTypeCommand { Id = id };

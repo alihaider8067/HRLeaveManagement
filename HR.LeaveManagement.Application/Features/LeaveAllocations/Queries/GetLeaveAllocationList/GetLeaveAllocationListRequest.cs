@@ -4,6 +4,6 @@ namespace HR.LeaveManagement.Application.Features.LeaveAllocations.Queries.GetLe
 {
     public class GetLeaveAllocationListRequest : IRequest<List<GetLeaveAllocationListDto>>
     {
-      
+        public string? UserId { get; set; }
     }
 }

@@ -1,0 +1,51 @@
+﻿
+@model HR.LeaveManagement.MVC.Models.LeaveTypeVM
+
+@{
+    ViewData["Title"] = "Leave Type Details";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Leave Type Details</h2>
+
+    <div class="card shadow-sm" style="max-width: 550px;">
+        <div class="card-body">
+
+            <h4 class="mb-3">@Model.Name</h4>
+
+            <hr />
+
+            <p>
+                <strong>Leave Type ID:</strong>
+                @Model.Id
+            </p>
+
+            <p>
+                <strong>Leave Name:</strong>
+                @Model.Name
+            </p>
+
+            <p>
+                <strong>Default Days:</strong>
+                @Model.DefaultDays
+            </p>
+
+            <hr />
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to Leave Types
+            </a>
+
+            @if (User.IsInRole("Administrator"))
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-warning">
+                    Edit
+                </a>
+            }
+
+        </div>
+    </div>
+</div>

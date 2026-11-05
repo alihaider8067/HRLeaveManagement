@@ -1,0 +1,74 @@
+﻿@model HR.LeaveManagement.MVC.Models.LeaveRequestVM
+
+@{
+    ViewData["Title"] = "Leave Request Details";
+
+    var status = Model.Approved switch
+    {
+        true => "Approved",
+        false => "Rejected",
+        null => "Pending"
+    };
+
+    var badgeClass = Model.Approved switch
+    {
+        true => "bg-success",
+        false => "bg-danger",
+        null => "bg-warning text-dark"
+    };
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+
+        <div class="card-header d-flex justify-content-between">
+            <h4>Leave Request Details</h4>
+
+            <span class="badge @badgeClass">
+                @status
+            </span>
+        </div>
+
+        <div class="card-body">
+
+            <p>
+                <strong>Leave Type:</strong>
+                @Model.LeaveTypeName
+            </p>
+
+            <p>
+                <strong>Start Date:</strong>
+                @Model.StartDate.ToString("dd MMM yyyy")
+            </p>
+
+            <p>
+                <strong>End Date:</strong>
+                @Model.EndDate.ToString("dd MMM yyyy")
+            </p>
+
+            <p>
+                <strong>Request Comments:</strong>
+                @Model.RequestComments
+            </p>
+
+            <p>
+                <strong>Date Requested:</strong>
+                @Model.DateRequested.ToString("dd MMM yyyy")
+            </p>
+
+            <p>
+                <strong>Request Status:</strong>
+                @status
+            </p>
+
+        </div>
+
+        <div class="card-footer">
+            <a asp-action="EmployeeIndex"
+               class="btn btn-secondary">
+                Back to My Requests
+            </a>
+        </div>
+
+    </div>
+</div>

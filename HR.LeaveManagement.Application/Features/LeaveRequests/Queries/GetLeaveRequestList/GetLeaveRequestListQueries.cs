@@ -4,4 +4,5 @@ namespace HR.LeaveManagement.Application.Features.LeaveRequests.Queries.GetLeave
 
 public class GetLeaveRequestListRequest : IRequest<List<LeaveRequestListDto>>
 {
+    public string? UserId { get; set; }
 }

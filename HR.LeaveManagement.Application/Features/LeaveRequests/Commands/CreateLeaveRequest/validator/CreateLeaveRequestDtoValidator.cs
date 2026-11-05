@@ -14,8 +14,5 @@ public class CreateLeaveRequestDtoValidator : AbstractValidator<CreateLeaveReque
         Include(new ILeaveRequestDtoValidator(_leaveTypeRepository));
     }
 
-    private void Include(ILeaveRequestDtoValidator leaveTypeRepository)
-    {
-        throw new NotImplementedException();
-    }
+   
 }
