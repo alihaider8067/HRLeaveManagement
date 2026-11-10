@@ -1,4 +1,5 @@
-﻿using HR.LeaveManagement.Identity.Contracts;
+﻿
+using HR.LeaveManagement.Application.Contracts.Identity;
 using HR.LeaveManagement.Identity.Data;
 using HR.LeaveManagement.Identity.Models;
 using HR.LeaveManagement.Identity.Services;

@@ -1,7 +1,9 @@
-﻿using AutoMapper;
+﻿
+using AutoMapper;
 using HR.LeaveManagement.Application.Features.LeaveAllocations.Commands.CreateLeaveAllocation;
 using HR.LeaveManagement.Application.Features.LeaveAllocations.Commands.UpdateLeaveAllocation;
 using HR.LeaveManagement.Application.Features.LeaveAllocations.Queries.GetLeaveAllocationById;
+using HR.LeaveManagement.Application.Features.LeaveAllocations.Queries.GetLeaveAllocationList;
 using HR.LeaveManagement.Application.Features.LeaveRequests.Commands.CreateLeaveRequest;
 using HR.LeaveManagement.Application.Features.LeaveRequests.Commands.UpdateLeaveRequest;
 using HR.LeaveManagement.Application.Features.LeaveRequests.Queries.GetLeaveRequestById;
@@ -17,10 +19,22 @@ public class MappingProfiles : Profile
 {
     public MappingProfiles()
     {
+
+
         // LeaveType
         CreateMap<LeaveType, LeaveTypeListDto>().ReverseMap();
-        CreateMap<CreateLeaveTypeDto, LeaveType>();          // fixes your current error
-        CreateMap<UpdateLeaveTypeDto, LeaveType>();
+
+        CreateMap<CreateLeaveTypeDto, LeaveType>()
+            .ForMember(dest => dest.DateCreated, opt => opt.Ignore())
+            .ForMember(dest => dest.LastModifiedDate, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedBy, opt => opt.Ignore())
+            .ForMember(dest => dest.LastModifiedBy, opt => opt.Ignore());
+
+        CreateMap<UpdateLeaveTypeDto, LeaveType>()
+            .ForMember(dest => dest.DateCreated, opt => opt.Ignore())
+            .ForMember(dest => dest.LastModifiedDate, opt => opt.Ignore())
+            .ForMember(dest => dest.CreatedBy, opt => opt.Ignore())
+            .ForMember(dest => dest.LastModifiedBy, opt => opt.Ignore());
 
         // LeaveAllocation
         CreateMap<LeaveAllocation, LeaveAllocationIdDto>().ReverseMap();
@@ -32,5 +46,8 @@ public class MappingProfiles : Profile
         CreateMap<LeaveRequest, LeaveRequestListDto>().ReverseMap();
         CreateMap<CreateLeaveRequestDto, LeaveRequest>();
         CreateMap<UpdateLeaveRequestDto, LeaveRequest>();
+        CreateMap<CreateLeaveAllocationDto, LeaveAllocation>();
+        CreateMap<LeaveAllocation, GetLeaveAllocationListDto>().ReverseMap();
+
     }
 }

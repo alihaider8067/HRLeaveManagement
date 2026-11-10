@@ -19,40 +19,66 @@ public class AuthenticationService : BaseHttpService, IAuthenticationService
 
     public async Task<bool> Authenticate(string email, string password)
     {
+        Console.WriteLine($"[1] Calling API. BaseAddress = {_client.HttpClient.BaseAddress}");
+
+        HttpResponseMessage result;
         try
         {
-            var result = await _client.HttpClient.PostAsJsonAsync("api/Auth/login", new { email, password });
-            if (!result.IsSuccessStatusCode)
-                return false;
-
-            var authenticationResponse = await result.Content.ReadFromJsonAsync<AuthResponse>();
-
-            if (!string.IsNullOrWhiteSpace(authenticationResponse?.Token))
-            {
-                var claims = ReadClaims(authenticationResponse.Token).ToList();
-
-                // JWT ko cookie claims mein save karo
-                claims.Add(new Claim("AccessToken", authenticationResponse.Token));
-
-                var user = new ClaimsPrincipal(
-                    new ClaimsIdentity(
-                        claims,
-                        CookieAuthenticationDefaults.AuthenticationScheme));
-
-                await _httpContextAccessor.HttpContext!.SignInAsync(
-                    CookieAuthenticationDefaults.AuthenticationScheme,
-                    user);
-
-                _localStorage.SetStorageValue("token", authenticationResponse.Token);
-
-                return true;
-            }
-            return false;
+            result = await _client.HttpClient.PostAsJsonAsync("api/Account/login", new { email, password });
         }
-        catch 
+        catch (Exception ex)
         {
+            Console.WriteLine($"[X] API call threw: {ex}");
             return false;
         }
+
+        var raw = await result.Content.ReadAsStringAsync();
+        Console.WriteLine($"[2] API status: {(int)result.StatusCode}");
+        Console.WriteLine($"[3] API body: {raw}");
+
+        if (!result.IsSuccessStatusCode)
+            return false;
+
+        var authResponse = System.Text.Json.JsonSerializer.Deserialize<AuthResponse>(
+            raw, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+        if (string.IsNullOrWhiteSpace(authResponse?.Token))
+        {
+            Console.WriteLine("[X] Token is empty after deserializing");
+            return false;
+        }
+
+        try
+        {
+            var claims = ReadClaims(authResponse.Token).ToList();
+            claims.Add(new Claim("AccessToken", authResponse.Token));
+            Console.WriteLine("[4] Claims read OK");
+
+            var user = new ClaimsPrincipal(
+                new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+
+            await _httpContextAccessor.HttpContext!.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme, user);
+            Console.WriteLine("[5] Cookie sign-in OK");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[X] Claims/SignIn threw: {ex}");
+            return false;
+        }
+
+        try
+        {
+            _localStorage.SetStorageValue("token", authResponse.Token);
+            Console.WriteLine("[6] Local storage OK");
+        }
+        catch (Exception ex)
+        {
+            // don't fail the login because of this
+            Console.WriteLine($"[!] Local storage threw (ignored): {ex}");
+        }
+
+        return true;
     }
 
     public async Task<bool> Register(RegisterVM registration)

@@ -1,4 +1,6 @@
-﻿using HR.LeaveManagement.Identity.Contracts;
+﻿
+using HR.LeaveManagement.Application.Contracts.Identity;
+using HR.LeaveManagement.Application.Models;
 using HR.LeaveManagement.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 using System.Linq;
@@ -14,15 +16,9 @@ namespace HR.LeaveManagement.Identity.Services
             _userManager = userManager;
         }
 
-        public async Task<Employee?> GetEmployee(string userId)
+        public async Task<Employee> GetEmployee(string userId)
         {
             var employee = await _userManager.FindByIdAsync(userId);
-
-            if (employee is null)
-            {
-                return null;
-            }
-
             return new Employee
             {
                 Email = employee.Email,
@@ -32,10 +28,11 @@ namespace HR.LeaveManagement.Identity.Services
             };
         }
 
-        public async Task<IReadOnlyList<Employee>> GetEmployees()
+        public async Task<List<Employee>> GetEmployees()
         {
             var employees = await _userManager.GetUsersInRoleAsync("Employee");
-            return employees.Select(q => new Employee { 
+            return employees.Select(q => new Employee
+            {
                 Id = q.Id,
                 Email = q.Email,
                 Firstname = q.FirstName,

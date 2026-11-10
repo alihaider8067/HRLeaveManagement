@@ -19,6 +19,7 @@ namespace HR.LeaveManagement.MVC.Services.Base
 
         protected Response<Guid> ConvertApiExceptions<Guid>(ApiException ex)
         {
+            Console.WriteLine($"API error: {ex.StatusCode} | {ex.Response}");
             if (ex.StatusCode == 400)
             {
                 return new Response<Guid>() { Message = "Validation errors have occured.", ValidationErrors = ex.Response, Success = false };

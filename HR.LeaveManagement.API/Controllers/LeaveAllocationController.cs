@@ -25,17 +25,31 @@ public class LeaveAllocationController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<GetLeaveAllocationListDto>>> Get(bool isLoggedInUser = false)
+    public async Task<ActionResult<List<GetLeaveAllocationListDto>>> Get(
+       bool isLoggedInUser = false)
     {
         var isAdministrator = User.IsInRole("Administrator");
+
+        // Employee sirf apni allocations dekh sakta hai
         if (!isAdministrator && !isLoggedInUser)
             return Forbid();
-        var userId = isAdministrator && !isLoggedInUser ? null : GetUserId();
-        if (userId is null)
-            return Unauthorized();
-        var leaveAllocations = await _mediator.Send(new GetLeaveAllocationListRequest { UserId = userId });
-        //{ IsLoggedInUser = isLoggedInUser });
-        return leaveAllocations;
+
+        string? userId = null;
+
+        // Admin + isLoggedInUser=false  => userId null rahega (sab ki list)
+        // Baaki sab cases mein login user ki apni list
+        if (isLoggedInUser || !isAdministrator)
+        {
+            userId = GetUserId();
+
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+        }
+
+        var leaveAllocations = await _mediator.Send(
+            new GetLeaveAllocationListRequest { UserId = userId });
+
+        return Ok(leaveAllocations);
     }
 
     // GET api/<LeaveAllocationsController>/5
@@ -50,16 +64,13 @@ public class LeaveAllocationController : ControllerBase
         });
         return leaveAllocation is null ? NotFound() : Ok(leaveAllocation);
     }
-
-    // POST api/<LeaveAllocationsController>
     [HttpPost]
-
     [Authorize(Roles = "Administrator")]
-    public async Task<ActionResult<BaseCommandResponse>> Post([FromBody] CreateLeaveAllocationDto leaveAllocation)
+    public async Task<ActionResult> Post(CreateLeaveAllocationDto leaveAllocation)
     {
         var command = new CreateLeaveAllocationCommand { LeaveAllocationDto = leaveAllocation };
-        var repsonse = await _mediator.Send(command);
-        return Ok(repsonse);
+        await _mediator.Send(command);
+        return NoContent();
     }
 
     // PUT api/<LeaveAllocationsController>/5

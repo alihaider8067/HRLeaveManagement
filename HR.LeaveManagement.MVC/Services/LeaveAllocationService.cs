@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using HR.LeaveManagement.MVC.Contracts;
 using HR.LeaveManagement.MVC.Models;
+using HR.LeaveManagement.MVC.Models.LeaveAllocationsVM;
 using HR.LeaveManagement.MVC.Services.Base;
 using System;
 using System.Collections.Generic;
@@ -71,22 +72,22 @@ namespace HR.LeaveManagement.MVC.Services
         {
             try
             {
-                var response = new Response<int>();
-                CreateLeaveAllocationDto createLeaveAllocation = new() { LeaveTypeId = leaveTypeId, NumberOfDays = 0, Period = DateTime.UtcNow.Year };
+                var createLeaveAllocation = new CreateLeaveAllocationDto
+                {
+                    LeaveTypeId = leaveTypeId,
+                    NumberOfDays = 0,
+                    Period = DateTime.UtcNow.Year
+                };
+
                 AddBearerToken();
-                var apiResponse = await _client.LeaveAllocationPOSTAsync(createLeaveAllocation);
-                if (apiResponse.Success)
-                {
-                    response.Success = true;
-                }
-                else
-                {
-                    foreach (var error in apiResponse.Errors)
-                    {
-                        response.ValidationErrors += error + Environment.NewLine;
-                    }
-                }
-                return response;
+                await _client.LeaveAllocationPOSTAsync(createLeaveAllocation);
+
+                return new Response<int> { Success = true };
+            }
+            catch (ApiException ex) when (ex.StatusCode == 204)
+            {
+                
+                return new Response<int> { Success = true };
             }
             catch (ApiException ex)
             {

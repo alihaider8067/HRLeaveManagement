@@ -46,17 +46,16 @@ public class LeaveRequestsController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateLeaveRequestVM model)
     {
-        // Breakpoint 1
+        
         if (!ModelState.IsValid)
         {
             await PopulateLeaveTypes(model);
             return View(model);
         }
 
-        // Breakpoint 2
+       
         var response = await leaveRequestService.CreateLeaveRequest(model);
 
-        // Breakpoint 3
         if (!response.Success)
         {
             ModelState.AddModelError(
@@ -70,7 +69,6 @@ public class LeaveRequestsController(
         return RedirectToAction(nameof(EmployeeIndex));
     }
 
-    // ADMIN: Details
     [Authorize(Roles = "Administrator")]
     [HttpGet]
     public async Task<IActionResult> Details(int id)

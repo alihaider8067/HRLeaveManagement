@@ -5,7 +5,8 @@ using MediatR;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using static HR.LeaveManagement.Domain;
+using HRLeaveManagementDomain;
+
 
 namespace HR.LeaveManagement.Application.Features.LeaveTypes.Commands.DeleteLeaveType;
 

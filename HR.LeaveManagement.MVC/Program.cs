@@ -1,35 +1,42 @@
-using HR.LeaveManagement.MVC.Contracts;
 using HR.LeaveManagement.MVC;
+using HR.LeaveManagement.MVC.Contracts;
 using HR.LeaveManagement.MVC.Services;
 using HR.LeaveManagement.MVC.Services.Base;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// MVC + filters
 builder.Services.AddControllersWithViews(options =>
     options.Filters.AddService<ApiSessionExceptionFilter>());
-builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ApiSessionExceptionFilter>();
-builder.Services.AddAutoMapper(
-    cfg => { },
-    typeof(Program).Assembly
-);
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+
+builder.Services.AddHttpContextAccessor();   // only once
+
+builder.Services.AddAutoMapper(cfg => { }, typeof(Program).Assembly);
+
+// Cookie authentication
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Users/Login";
+        options.LoginPath = "/Users/Login";      // must match your controller/action
+        options.AccessDeniedPath = "/Users/Login";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     });
 builder.Services.AddAuthorization();
 
+// API base URL: host only, with trailing slash, e.g. "https://localhost:7001/"
 var baseUrl = builder.Configuration["LeaveApi:BaseUrl"]
-    ?? throw new InvalidOperationException(
-        "LeaveApi:BaseUrl is missing in appsettings.json");
+    ?? throw new InvalidOperationException("LeaveApi:BaseUrl is missing in appsettings.json");
 
-builder.Services.AddHttpContextAccessor();
+if (!baseUrl.EndsWith('/'))
+    baseUrl += "/";
 
+// HttpClient for the API
 builder.Services.AddTransient<ApiAuthorizationHandler>();
 
 builder.Services.AddHttpClient("LeaveApi", client =>
@@ -38,23 +45,22 @@ builder.Services.AddHttpClient("LeaveApi", client =>
 })
 .AddHttpMessageHandler<ApiAuthorizationHandler>();
 
-builder.Services.AddTransient<Client>(serviceProvider =>
+builder.Services.AddTransient<Client>(sp =>
 {
-    var factory = serviceProvider.GetRequiredService<IHttpClientFactory>();
+    var factory = sp.GetRequiredService<IHttpClientFactory>();
     var httpClient = factory.CreateClient("LeaveApi");
-
-    return new Client(baseUrl, httpClient);
+    return new Client(baseUrl.TrimEnd('/'), httpClient);  // NSwag clients expect no trailing slash
 });
+
+// Application services
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 builder.Services.AddScoped<ILocalStorageService, LocalStorageService>();
 builder.Services.AddScoped<ILeaveAllocationService, LeaveAllocationService>();
 builder.Services.AddScoped<ILeaveTypeService, LeaveTypeService>();
 builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 
-
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -64,7 +70,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthentication();
+app.UseAuthentication();   
 app.UseAuthorization();
 
 app.MapStaticAssets();
