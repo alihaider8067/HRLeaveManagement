@@ -2,15 +2,16 @@
 using HR.LeaveManagement.API.Middleware;
 using HR.LeaveManagement.Application;
 using HR.LeaveManagement.Identity;
-using HR.LeaveManagement.Identity.Data;
 using HR.LeaveManagement.Identity.Models;
 using HR.LeaveManagement.Infrastructure;
 using HR.LeaveManagement.Persistence;
+
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,45 +19,25 @@ var builder = WebApplication.CreateBuilder(args);
 // Controllers
 builder.Services.AddControllers();
 
-// Swagger
-builder.Services.AddEndpointsApiExplorer();
-
-builder.Services.AddSwaggerGen(options =>
-{
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Description = "Enter your JWT token"
-    });
-
-    options.AddSecurityRequirement(document =>
-        new OpenApiSecurityRequirement
-        {
-            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
-        });
-});
-
-// Application
+// Application Services
 builder.Services.ConfigureApplicationServices();
 
-// Infrastructure
-builder.Services.ConfigureInfrastructureServices(builder.Configuration);
+// Infrastructure Services
+builder.Services.ConfigureInfrastructureServices(
+    builder.Configuration);
 
-// Persistence
-builder.Services.AddPersistenceServices(builder.Configuration);
+// Persistence Services
+builder.Services.AddPersistenceServices(
+    builder.Configuration);
 
-// Identity - Register ONLY ONCE
-builder.Services.ConfigureIdentityServices(builder.Configuration);
+// Identity Services
+builder.Services.ConfigureIdentityServices (
+    builder.Configuration);
 
 // JWT Authentication
 var jwtKey = builder.Configuration["JwtSettings:Key"]
     ?? throw new InvalidOperationException(
-        "JWT key is missing from configuration."
-    );
+        "JWT key is missing from configuration.");
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -73,8 +54,7 @@ builder.Services
             ValidAudience = builder.Configuration["JwtSettings:Audience"],
 
             IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            ),
+                Encoding.UTF8.GetBytes(jwtKey)),
 
             ClockSkew = TimeSpan.Zero
         };
@@ -104,10 +84,33 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token"
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
+
 var app = builder.Build();
 
 // Temporary Admin Password Reset
-// Remove this block after resetting the admin password.
+// Remove this block after resetting the password.
+
 using (var scope = app.Services.CreateScope())
 {
     var userManager = scope.ServiceProvider
@@ -124,8 +127,7 @@ using (var scope = app.Services.CreateScope())
         var result = await userManager.ResetPasswordAsync(
             user,
             token,
-            "Admin@12345"
-        );
+            "Admin@12345");
 
         if (!result.Succeeded)
         {
@@ -134,9 +136,6 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
-
-// Seed Identity Roles
-await IdentityRoleSeeder.SeedRolesAsync(app.Services);
 
 // Development Swagger
 if (app.Environment.IsDevelopment())
@@ -154,9 +153,8 @@ app.UseMiddleware<RequestLoggingMiddleware>();
 // CORS
 app.UseCors("CorsPolicy");
 
-// Authentication & Authorization
-app.UseAuthentication();
-app.UseAuthorization();
+// Identity Pipeline
+await app.UseIdentityPipelineAsync();
 
 // Map Controllers
 app.MapControllers();

@@ -1,4 +1,4 @@
-﻿namespace HR.LeaveManagement.MVC.Services.Base;
+﻿namespace HR.LeaveManagement.MVC.Contracts;
 
 using System.Net.Http;
 

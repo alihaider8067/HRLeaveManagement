@@ -4,7 +4,7 @@ namespace HR.LeaveManagement.Application.Exceptions;
 
 public class ValidationException : Exception
 {
-    public List<string> Errors { get; } = new();
+    public List<string> Errors { get; } = [];
 
     public ValidationException()
         : base("Validation failed.")

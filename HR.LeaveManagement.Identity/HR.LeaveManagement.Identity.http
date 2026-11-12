@@ -1,6 +1,0 @@
-@HR.LeaveManagement.Identity_HostAddress = http://localhost:5086
-
-GET {{HR.LeaveManagement.Identity_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

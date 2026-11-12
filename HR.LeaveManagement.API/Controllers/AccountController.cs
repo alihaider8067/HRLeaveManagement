@@ -1,31 +1,31 @@
-﻿using HR.LeaveManagement.Application.Contracts.Identity;
+﻿
+using HR.LeaveManagement.Application.Contracts.Identity;
 using HR.LeaveManagement.Application.Models;
 using HR.LeaveManagement.Identity.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
-namespace HR.LeaveManagement.Api.Controllers
+
+namespace HR.LeaveManagement.Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class AccountController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class AccountController : ControllerBase
+    private readonly IAuthService _authenticationService;
+    public AccountController(IAuthService authenticationService)
     {
-        private readonly IAuthService _authenticationService;
-        public AccountController(IAuthService authenticationService)
-        {
-            _authenticationService = authenticationService;
-        }
+        _authenticationService = authenticationService;
+    }
 
-        [HttpPost("login")]
-        public async Task<ActionResult<AuthResponse>> Login(AuthRequest request)
-        {
-            return Ok(await _authenticationService.Login(request));
-        }
+    [HttpPost("login")]
+    public async Task<ActionResult<AuthResponse>> Login(AuthRequest request)
+    {
+        return Ok(await _authenticationService.Login(request));
+    }
 
-        [HttpPost("register")]
-        public async Task<ActionResult<RegistrationResponse>> Register(RegistrationRequest request)
-        {
-            return Ok(await _authenticationService.Register(request));
-        }
+    [HttpPost("register")]
+    public async Task<ActionResult<RegistrationResponse>> Register(RegistrationRequest request)
+    {
+        return Ok(await _authenticationService.Register(request));
     }
 }

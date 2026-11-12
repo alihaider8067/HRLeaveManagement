@@ -12,12 +12,13 @@ namespace HR.LeaveManagement.MVC.Services
 {
     public class LeaveAllocationService : BaseHttpService, ILeaveAllocationService
     {
-        private readonly ILocalStorageService _localStorageService;
+       
+        private readonly ILocalStorageService _sessionStorageService;
         private readonly Client _httpclient;
 
-        public LeaveAllocationService(Client httpclient, ILocalStorageService localStorageService) : base(httpclient, localStorageService)
+        public LeaveAllocationService(Client httpclient, ILocalStorageService sessionStorageService) : base(httpclient, sessionStorageService)
         {
-            this._localStorageService = localStorageService;
+            this._sessionStorageService = sessionStorageService;
             this._httpclient = httpclient;
         }
 

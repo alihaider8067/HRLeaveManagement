@@ -12,7 +12,14 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddScoped<ApiSessionExceptionFilter>();
 
 builder.Services.AddHttpContextAccessor();   // only once
+builder.Services.AddDistributedMemoryCache();
 
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 builder.Services.AddAutoMapper(cfg => { }, typeof(Program).Assembly);
 
 // Cookie authentication
@@ -29,7 +36,7 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// API base URL: host only, with trailing slash, e.g. "https://localhost:7001/"
+
 var baseUrl = builder.Configuration["LeaveApi:BaseUrl"]
     ?? throw new InvalidOperationException("LeaveApi:BaseUrl is missing in appsettings.json");
 
@@ -68,9 +75,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseRouting();
 
-app.UseAuthentication();   
+
+
+
+app.UseAuthentication();
+
+// Authorization Middleware
 app.UseAuthorization();
 
 app.MapStaticAssets();

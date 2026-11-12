@@ -30,14 +30,12 @@ public class LeaveAllocationController : ControllerBase
     {
         var isAdministrator = User.IsInRole("Administrator");
 
-        // Employee sirf apni allocations dekh sakta hai
+
         if (!isAdministrator && !isLoggedInUser)
             return Forbid();
 
         string? userId = null;
 
-        // Admin + isLoggedInUser=false  => userId null rahega (sab ki list)
-        // Baaki sab cases mein login user ki apni list
         if (isLoggedInUser || !isAdministrator)
         {
             userId = GetUserId();
@@ -52,7 +50,7 @@ public class LeaveAllocationController : ControllerBase
         return Ok(leaveAllocations);
     }
 
-    // GET api/<LeaveAllocationsController>/5
+  
     [HttpGet("{id}")]
     [Authorize(Roles = "Employee,Administrator")]
     public async Task<ActionResult<GetLeaveAllocationListDto>> Get(int id)
